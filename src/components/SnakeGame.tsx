@@ -124,7 +124,7 @@ export default function SnakeGame() {
             return (
               <div
                 key={i}
-                className={dark ? "bg-emerald-50/60 dark:bg-emerald-950/20" : ""}
+                className={dark ? "bg-emerald-200/80 dark:bg-emerald-800/40" : ""}
               />
             );
           })}
