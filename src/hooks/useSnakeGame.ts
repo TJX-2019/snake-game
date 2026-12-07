@@ -11,9 +11,7 @@ import {
   OPPOSITE,
 } from "@/lib/snake";
 
-const BASE_SPEED = 160; // 毫秒/步
-const MIN_SPEED = 70;
-const SPEED_STEP = 6;
+const STEP_INTERVAL = 500; // 毫秒/步，固定速度
 
 const BEST_KEY = "snake-best-score";
 
@@ -81,7 +79,6 @@ export function useSnakeGame() {
   useEffect(() => {
     if (status !== "running") return;
 
-    const speed = Math.max(MIN_SPEED, BASE_SPEED - score * SPEED_STEP);
     const id = window.setInterval(() => {
       const queued = queueRef.current.shift();
       const dir = queued ?? directionRef.current;
@@ -110,7 +107,7 @@ export function useSnakeGame() {
         }
         return result.snake;
       });
-    }, speed);
+    }, STEP_INTERVAL);
 
     return () => window.clearInterval(id);
   }, [status, score, food]);
