@@ -11,7 +11,9 @@ import {
   OPPOSITE,
 } from "@/lib/snake";
 
-const STEP_INTERVAL = 500; // 毫秒/步，固定速度
+const BASE_INTERVAL = 500; // 最慢速度：500ms/格
+const SPEED_UP_FACTOR = 0.8; // Q 键：加快 20%
+const SLOW_DOWN_FACTOR = 1.2; // W 键：减慢 20%
 
 const BEST_KEY = "snake-best-score";
 
@@ -26,6 +28,7 @@ export function useSnakeGame() {
     const saved = Number(localStorage.getItem(BEST_KEY));
     return Number.isNaN(saved) ? 0 : saved;
   });
+  const [speed, setSpeed] = useState(BASE_INTERVAL); // 当前每格耗时（ms）
 
   // 用队列缓存按键，避免两次 tick 之间连按导致反向自杀
   const queueRef = useRef<Direction[]>([]);
@@ -44,6 +47,7 @@ export function useSnakeGame() {
     directionRef.current = "right";
     queueRef.current = [];
     setScore(0);
+    setSpeed(BASE_INTERVAL);
     setStatus("ready");
   }, []);
 
@@ -57,6 +61,7 @@ export function useSnakeGame() {
       directionRef.current = "right";
       queueRef.current = [];
       setScore(0);
+      setSpeed(BASE_INTERVAL);
     }
     setStatus("running");
   }, []);
@@ -67,6 +72,14 @@ export function useSnakeGame() {
       if (s === "paused" || s === "ready") return "running";
       return s;
     });
+  }, []);
+
+  const speedUp = useCallback(() => {
+    setSpeed((s) => Math.max(1, Math.round(s * SPEED_UP_FACTOR)));
+  }, []);
+
+  const slowDown = useCallback(() => {
+    setSpeed((s) => Math.min(BASE_INTERVAL, Math.round(s * SLOW_DOWN_FACTOR)));
   }, []);
 
   const turn = useCallback((dir: Direction) => {
@@ -107,10 +120,10 @@ export function useSnakeGame() {
         }
         return result.snake;
       });
-    }, STEP_INTERVAL);
+    }, speed);
 
     return () => window.clearInterval(id);
-  }, [status, score, food]);
+  }, [status, score, food, speed]);
 
   return {
     snake,
@@ -119,9 +132,12 @@ export function useSnakeGame() {
     status,
     score,
     best,
+    speed,
     turn,
     start,
     togglePause,
     reset,
+    speedUp,
+    slowDown,
   };
 }

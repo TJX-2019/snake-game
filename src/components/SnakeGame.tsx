@@ -9,18 +9,16 @@ const KEY_MAP: Record<string, Direction> = {
   ArrowDown: "down",
   ArrowLeft: "left",
   ArrowRight: "right",
-  w: "up",
   s: "down",
   a: "left",
   d: "right",
-  W: "up",
   S: "down",
   A: "left",
   D: "right",
 };
 
 export default function SnakeGame() {
-  const { snake, food, status, score, best, direction, turn, start, togglePause, reset } =
+  const { snake, food, status, score, best, direction, turn, start, togglePause, reset, speed, speedUp, slowDown } =
     useSnakeGame();
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
@@ -41,11 +39,19 @@ export default function SnakeGame() {
         if (status === "over") start();
         else togglePause();
       }
+      if (e.key === "q" || e.key === "Q") {
+        e.preventDefault();
+        speedUp();
+      }
+      if (e.key === "w" || e.key === "W") {
+        e.preventDefault();
+        slowDown();
+      }
       if (e.key === "r" || e.key === "R") reset();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [turn, start, togglePause, reset, status]);
+  }, [turn, start, togglePause, reset, status, speedUp, slowDown]);
 
   // 移动端滑动控制
   const onTouchStart = (e: React.TouchEvent) => {
@@ -83,6 +89,9 @@ export default function SnakeGame() {
           </span>
           <span>
             最高 <b className="text-lg text-zinc-500 dark:text-zinc-400">{best}</b>
+          </span>
+          <span className="text-xs text-zinc-500 dark:text-zinc-400">
+            {speed}ms/格
           </span>
         </div>
         <div className="flex items-center gap-2">
@@ -198,7 +207,7 @@ export default function SnakeGame() {
               <>
                 <p className="text-2xl font-bold text-white">贪吃蛇</p>
                 <p className="max-w-[16rem] text-center text-sm text-white/75">
-                  方向键 / WASD 控制，空格暂停，R 重置
+                  方向键 / ASD 控制，空格暂停，Q 加速，W 减速，R 重置
                 </p>
                 <button
                   onClick={start}
@@ -213,7 +222,7 @@ export default function SnakeGame() {
       </div>
 
       <p className="text-center text-xs text-zinc-500 dark:text-zinc-400">
-        键盘：↑↓←→ 或 W A S D · 空格 暂停/继续 · R 重置 · 手机可滑动操作
+        键盘：↑↓←→ 或 A S D · 空格 暂停/继续 · Q 加速 · W 减速 · R 重置 · 手机可滑动操作
       </p>
     </div>
   );
