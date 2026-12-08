@@ -1,6 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { COLS, createSnake, OPPOSITE, ROWS, spawnFood, step } from "./snake.ts";
+import {
+  COLS,
+  createEnemy,
+  createSnake,
+  headHits,
+  moveSnake,
+  OPPOSITE,
+  pickEnemyDirection,
+  ROWS,
+  spawnFood,
+  spawnFoodAvoiding,
+  step,
+} from "./snake.ts";
 
 const at = (x: number, y: number) => ({ x, y });
 
@@ -65,4 +77,55 @@ test("紧贴尾巴移动不算碰撞（尾巴会移开）", () => {
 test("OPPOSITE 映射正确", () => {
   assert.equal(OPPOSITE.up, "down");
   assert.equal(OPPOSITE.left, "right");
+});
+
+test("食物不会生成在任意一条蛇身上", () => {
+  const snakes = [[{ x: 0, y: 0 }], [{ x: 1, y: 0 }]];
+  const food = spawnFoodAvoiding(snakes, () => 0);
+  assert.deepEqual(food, at(2, 0));
+});
+
+test("敌蛇初始位置在棋盘内且不与玩家重叠", () => {
+  const enemy = createEnemy();
+  const player = createSnake();
+  const playerSet = new Set(player.map((p) => `${p.x},${p.y}`));
+  assert.equal(new Set(enemy.map((p) => `${p.x},${p.y}`)).size, enemy.length);
+  for (const p of enemy) {
+    assert.ok(p.x >= 0 && p.x < COLS && p.y >= 0 && p.y < ROWS);
+    assert.ok(!playerSet.has(`${p.x},${p.y}`));
+  }
+});
+
+test("moveSnake 前进一格且长度不变", () => {
+  const snake = [at(3, 3), at(2, 3), at(1, 3)];
+  assert.deepEqual(moveSnake(snake, "right"), [at(4, 3), at(3, 3), at(2, 3)]);
+});
+
+test("moveSnake 吃到食物时变长", () => {
+  const snake = [at(3, 3), at(2, 3), at(1, 3)];
+  assert.deepEqual(moveSnake(snake, "right", true), [
+    at(4, 3),
+    at(3, 3),
+    at(2, 3),
+    at(1, 3),
+  ]);
+});
+
+test("pickEnemyDirection 不会反向或撞墙", () => {
+  const snake = [at(1, 0), at(0, 0)]; // 头朝右
+  const dir = pickEnemyDirection(snake, "right", [], () => 0);
+  assert.ok(dir === "down" || dir === "right");
+  assert.notEqual(dir, "left"); // 反向
+  assert.notEqual(dir, "up"); // 撞墙
+});
+
+test("pickEnemyDirection 无路可走时返回 null", () => {
+  const snake = [at(1, 1), at(1, 2)];
+  const obstacles = [at(1, 0), at(0, 1), at(2, 1)];
+  assert.equal(pickEnemyDirection(snake, "up", obstacles, () => 0), null);
+});
+
+test("headHits 判断蛇头是否撞进对方蛇身", () => {
+  assert.equal(headHits([at(1, 1)], [at(2, 2), at(1, 1)]), true);
+  assert.equal(headHits([at(0, 0)], [at(1, 1)]), false);
 });

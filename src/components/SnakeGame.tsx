@@ -18,7 +18,7 @@ const KEY_MAP: Record<string, Direction> = {
 };
 
 export default function SnakeGame() {
-  const { snake, food, status, score, best, direction, turn, start, togglePause, reset, speed, speedUp, slowDown } =
+  const { snake, enemy, food, status, score, best, direction, turn, start, togglePause, reset, speed, speedUp, slowDown } =
     useSnakeGame();
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
@@ -175,6 +175,29 @@ export default function SnakeGame() {
             );
           })}
 
+          {/* 敌蛇（随机游走） */}
+          {enemy.map((p, i) => {
+            const isHead = i === 0;
+            return (
+              <div
+                key={`enemy-${p.x},${p.y}-${i}`}
+                className={
+                  "absolute rounded-[22%] " +
+                  (isHead
+                    ? "bg-amber-600 dark:bg-amber-400"
+                    : "bg-amber-500/85 dark:bg-amber-500")
+                }
+                style={{
+                  width: `${100 / COLS}%`,
+                  height: `${100 / ROWS}%`,
+                  left: `${(p.x * 100) / COLS}%`,
+                  top: `${(p.y * 100) / ROWS}%`,
+                  transform: "scale(0.9)",
+                }}
+              />
+            );
+          })}
+
           {/* 蛇眼睛 */}
           {snake[0] && <Eyes head={snake[0]} direction={direction} />}
         </div>
@@ -209,6 +232,9 @@ export default function SnakeGame() {
                 <p className="max-w-[16rem] text-center text-sm text-white/75">
                   方向键 / ASD 控制，空格暂停，Q 加速，W 减速，R 重置
                 </p>
+                <p className="max-w-[16rem] text-center text-xs text-white/60">
+                  注意躲避随机游走的橙色敌蛇
+                </p>
                 <button
                   onClick={start}
                   className="mt-2 rounded-lg bg-emerald-500 px-5 py-2 font-semibold text-white transition hover:bg-emerald-400"
@@ -223,6 +249,9 @@ export default function SnakeGame() {
 
       <p className="text-center text-xs text-zinc-500 dark:text-zinc-400">
         键盘：↑↓←→ 或 A S D · 空格 暂停/继续 · Q 加速 · W 减速 · R 重置 · 手机可滑动操作
+      </p>
+      <p className="text-center text-xs text-zinc-400 dark:text-zinc-500">
+        橙色敌蛇会随机游走并吃食物长大，撞到即游戏结束
       </p>
     </div>
   );
