@@ -123,12 +123,13 @@ export function useSnakeGame() {
       // 玩家移动（含撞墙/撞自己/吃食物判定）
       const playerResult = step(player, dir, foodNow);
 
-      // 敌蛇随机移动：避开墙、自身与玩家当前蛇身
+      // 敌蛇以吃食物为目标移动：避开墙、自身与玩家当前蛇身
       const enemyDir = pickEnemyDirection(
         enemyNow,
         enemyDirRef.current,
         player,
-        Math.random
+        Math.random,
+        foodNow
       );
       let enemyNext = enemyNow;
       let enemyAte = false;

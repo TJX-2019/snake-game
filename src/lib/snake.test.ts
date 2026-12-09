@@ -119,6 +119,30 @@ test("pickEnemyDirection 不会反向或撞墙", () => {
   assert.notEqual(dir, "up"); // 撞墙
 });
 
+test("pickEnemyDirection 有食物时会朝食物方向移动", () => {
+  const snake = [at(5, 5), at(5, 6), at(5, 7)];
+  // 食物在正右方，应选择向右
+  assert.equal(pickEnemyDirection(snake, "up", [], () => 0, at(8, 5)), "right");
+  // 食物在正上方，应选择向上
+  assert.equal(pickEnemyDirection(snake, "up", [], () => 0, at(5, 2)), "up");
+});
+
+test("pickEnemyDirection 食物被阻挡时会绕行", () => {
+  // 头 (2,2)，右侧 (3,2) 被障碍占住，食物在 (4,2)，需先绕开
+  const snake = [at(2, 2), at(2, 3), at(2, 4)];
+  const dir = pickEnemyDirection(snake, "up", [at(3, 2)], () => 0, at(4, 2));
+  assert.ok(dir === "up" || dir === "down"); // 先向上/下绕行，而不是直接向右
+});
+
+test("pickEnemyDirection 食物无法到达时退回随机安全方向", () => {
+  const snake = [at(2, 2), at(2, 3), at(2, 4)];
+  // 用一道竖向障碍墙把食物隔开，食物无法到达
+  const wall = Array.from({ length: ROWS }, (_, y) => at(3, y));
+  const dir = pickEnemyDirection(snake, "up", wall, () => 0, at(5, 2));
+  // 向右被墙挡住，退化为在安全方向（上/左）中随机
+  assert.ok(dir === "up" || dir === "left");
+});
+
 test("pickEnemyDirection 无路可走时返回 null", () => {
   const snake = [at(1, 1), at(1, 2)];
   const obstacles = [at(1, 0), at(0, 1), at(2, 1)];

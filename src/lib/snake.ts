@@ -94,20 +94,34 @@ export function createEnemy(): Point[] {
 }
 
 /**
- * 为敌蛇随机挑选一个安全方向：不反向、不撞墙、不撞自身（尾巴除外）与障碍物。
+ * 为敌蛇挑选一个安全方向：优先以吃食物为目标，用 BFS 求到食物的最短路径；
+ * 无法到达（或未提供食物）时退化为随机安全方向。
+ * 安全方向要求：不反向、不撞墙、不撞自身（尾巴除外）与障碍物。
  * 无路可走时返回 null（本帧不动）。
  */
 export function pickEnemyDirection(
   snake: Point[],
   current: Direction,
   obstacles: Point[],
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  food?: Point
 ): Direction | null {
   const head = snake[0];
   const body = snake.slice(0, -1); // 尾巴会移开，不算障碍
   const blocked = new Set(
     [...body, ...obstacles].map((p) => `${p.x},${p.y}`)
   );
+
+  // 有目标食物时，先用 BFS 找最短路径，走出第一步
+  if (food) {
+    const next = bfsNextStep(head, food, blocked);
+    if (next) {
+      const dir = directionBetween(head, next);
+      // 反向即撞向自己的脖子（已被 blocked 排除），这里再做一次兜底
+      if (dir !== OPPOSITE[current]) return dir;
+    }
+  }
+
   const dirs: Direction[] = ["up", "down", "left", "right"];
   const candidates = dirs.filter((dir) => {
     if (dir === OPPOSITE[current]) return false;
@@ -119,6 +133,57 @@ export function pickEnemyDirection(
   });
   if (candidates.length === 0) return null;
   return candidates[Math.floor(rng() * candidates.length)];
+}
+
+/** 返回从 a 到相邻格 b 的方向（a、b 必须正交相邻） */
+function directionBetween(a: Point, b: Point): Direction {
+  if (b.x > a.x) return "right";
+  if (b.x < a.x) return "left";
+  if (b.y > a.y) return "down";
+  return "up";
+}
+
+/** 用 BFS 求从 start 到 food 的最短路径，返回路径上的第一格；无法到达返回 null */
+function bfsNextStep(
+  start: Point,
+  food: Point,
+  blocked: Set<string>
+): Point | null {
+  const startKey = `${start.x},${start.y}`;
+  const foodKey = `${food.x},${food.y}`;
+  const prev = new Map<string, string>();
+  const visited = new Set<string>([startKey]);
+  prev.set(startKey, "");
+
+  const queue: Point[] = [start];
+  while (queue.length) {
+    const cur = queue.shift()!;
+    const curKey = `${cur.x},${cur.y}`;
+    if (curKey === foodKey) break;
+    for (const dir of ["up", "down", "left", "right"] as Direction[]) {
+      const d = DELTA[dir];
+      const nx = cur.x + d.x;
+      const ny = cur.y + d.y;
+      if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) continue;
+      const key = `${nx},${ny}`;
+      if (visited.has(key) || blocked.has(key)) continue;
+      visited.add(key);
+      prev.set(key, curKey);
+      queue.push({ x: nx, y: ny });
+    }
+  }
+
+  if (!prev.has(foodKey)) return null;
+
+  // 从食物回溯到起点的下一格
+  let node = foodKey;
+  while (prev.get(node) !== startKey) {
+    const parent = prev.get(node);
+    if (parent === undefined) return null; // 理论上不会发生
+    node = parent;
+  }
+  const [x, y] = node.split(",").map(Number);
+  return { x, y };
 }
 
 /** 将蛇沿指定方向移动一格；grow 为 true 时不掉落尾巴（吃到食物变长） */

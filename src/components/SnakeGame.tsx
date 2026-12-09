@@ -233,7 +233,7 @@ export default function SnakeGame() {
                   方向键 / ASD 控制，空格暂停，Q 加速，W 减速，R 重置
                 </p>
                 <p className="max-w-[16rem] text-center text-xs text-white/60">
-                  注意躲避随机游走的橙色敌蛇
+                  注意躲避以吃食物为目标的橙色敌蛇
                 </p>
                 <button
                   onClick={start}
@@ -251,7 +251,7 @@ export default function SnakeGame() {
         键盘：↑↓←→ 或 A S D · 空格 暂停/继续 · Q 加速 · W 减速 · R 重置 · 手机可滑动操作
       </p>
       <p className="text-center text-xs text-zinc-400 dark:text-zinc-500">
-        橙色敌蛇会随机游走并吃食物长大，撞到即游戏结束
+        橙色敌蛇会主动追踪食物并吃食物长大，撞到即游戏结束
       </p>
     </div>
   );
