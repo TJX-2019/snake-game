@@ -29,12 +29,15 @@ export function createSnake(): Point[] {
   ];
 }
 
-/** 随机生成一个不在任意蛇身上的食物位置；返回 null 表示棋盘已满 */
+/** 随机生成一个不在任意蛇身上、也不在额外占用格上的食物位置；返回 null 表示棋盘已满 */
 export function spawnFoodAvoiding(
   snakes: Point[][],
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  extra: Point[] = []
 ): Point | null {
-  const occupied = new Set(snakes.flat().map((p) => `${p.x},${p.y}`));
+  const occupied = new Set(
+    [...snakes.flat(), ...extra].map((p) => `${p.x},${p.y}`)
+  );
   const free: Point[] = [];
   for (let y = 0; y < ROWS; y++) {
     for (let x = 0; x < COLS; x++) {
