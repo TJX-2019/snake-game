@@ -11,6 +11,7 @@ import {
   ROWS,
   spawnFood,
   spawnFoodAvoiding,
+  spawnRandomFood,
   step,
 } from "./snake.ts";
 
@@ -77,6 +78,21 @@ test("紧贴尾巴移动不算碰撞（尾巴会移开）", () => {
 test("OPPOSITE 映射正确", () => {
   assert.equal(OPPOSITE.up, "down");
   assert.equal(OPPOSITE.left, "right");
+});
+
+test("随机食物为苹果或大便且不在蛇身上", () => {
+  const snake = [{ x: 0, y: 0 }];
+  // rng 返回 0：位置取第一个空格，类型为苹果（0 < 0.5）
+  const apple = spawnRandomFood([snake], () => 0);
+  assert.ok(apple);
+  assert.equal(apple.kind, "apple");
+  assert.notDeepEqual({ x: apple.x, y: apple.y }, at(0, 0));
+
+  // rng 返回 0.9：位置取最后一个空格，类型为大便（0.9 >= 0.5）
+  const poop = spawnRandomFood([snake], () => 0.9);
+  assert.ok(poop);
+  assert.equal(poop.kind, "poop");
+  assert.notDeepEqual({ x: poop.x, y: poop.y }, at(0, 0));
 });
 
 test("食物不会生成在任意一条蛇身上", () => {

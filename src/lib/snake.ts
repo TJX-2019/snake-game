@@ -48,6 +48,19 @@ export function spawnFoodAvoiding(
   return free[Math.floor(rng() * free.length)];
 }
 
+export type FoodKind = "apple" | "poop";
+export type Food = Point & { kind: FoodKind };
+
+/** 随机生成一个食物（随机为苹果或大便），不在任意蛇身上；返回 null 表示棋盘已满 */
+export function spawnRandomFood(
+  snakes: Point[][],
+  rng: () => number = Math.random
+): Food | null {
+  const point = spawnFoodAvoiding(snakes, rng);
+  if (!point) return null;
+  return { ...point, kind: rng() < 0.5 ? "apple" : "poop" };
+}
+
 /** 随机生成一个不在蛇身上的食物位置；返回 null 表示棋盘已满 */
 export function spawnFood(
   snake: Point[],

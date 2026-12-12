@@ -18,7 +18,7 @@ const KEY_MAP: Record<string, Direction> = {
 };
 
 export default function SnakeGame() {
-  const { snake, enemy, food, poop, status, score, best, direction, turn, start, togglePause, reset, speed, speedUp, slowDown } =
+  const { snake, enemy, food, status, score, best, direction, turn, start, togglePause, reset, speed, speedUp, slowDown } =
     useSnakeGame();
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
@@ -139,36 +139,34 @@ export default function SnakeGame() {
             );
           })}
 
-          {/* 食物 */}
-          {food && (
-            <div
-              className="absolute rounded-full bg-rose-500 shadow-[0_0_10px_2px_rgba(244,63,94,0.6)]"
-              style={{
-                width: `${100 / COLS}%`,
-                height: `${100 / ROWS}%`,
-                left: `${(food.x * 100) / COLS}%`,
-                top: `${(food.y * 100) / ROWS}%`,
-                transform: "scale(0.75)",
-              }}
-            />
-          )}
-
-          {/* 大便（敌蛇的食物） */}
-          {poop && (
-            <div
-              className="pointer-events-none absolute flex items-center justify-center"
-              style={{
-                width: `${100 / COLS}%`,
-                height: `${100 / ROWS}%`,
-                left: `${(poop.x * 100) / COLS}%`,
-                top: `${(poop.y * 100) / ROWS}%`,
-                fontSize: "4.5cqw",
-                lineHeight: 1,
-              }}
-            >
-              💩
-            </div>
-          )}
+          {/* 食物：苹果或大便 */}
+          {food &&
+            (food.kind === "apple" ? (
+              <div
+                className="absolute rounded-full bg-rose-500 shadow-[0_0_10px_2px_rgba(244,63,94,0.6)]"
+                style={{
+                  width: `${100 / COLS}%`,
+                  height: `${100 / ROWS}%`,
+                  left: `${(food.x * 100) / COLS}%`,
+                  top: `${(food.y * 100) / ROWS}%`,
+                  transform: "scale(0.75)",
+                }}
+              />
+            ) : (
+              <div
+                className="pointer-events-none absolute flex items-center justify-center"
+                style={{
+                  width: `${100 / COLS}%`,
+                  height: `${100 / ROWS}%`,
+                  left: `${(food.x * 100) / COLS}%`,
+                  top: `${(food.y * 100) / ROWS}%`,
+                  fontSize: "4.5cqw",
+                  lineHeight: 1,
+                }}
+              >
+                💩
+              </div>
+            ))}
 
           {/* 蛇身 */}
           {snake.map((p, i) => {
@@ -251,7 +249,7 @@ export default function SnakeGame() {
                   方向键 / ASD 控制，空格暂停，Q 加速，W 减速，R 重置
                 </p>
                 <p className="max-w-[16rem] text-center text-xs text-white/60">
-                  注意躲避以吃大便为目标的橙色敌蛇
+                  红苹果是你的食物，💩 是敌蛇的食物，吃错对方食物会死
                 </p>
                 <button
                   onClick={start}
@@ -269,7 +267,7 @@ export default function SnakeGame() {
         键盘：↑↓←→ 或 A S D · 空格 暂停/继续 · Q 加速 · W 减速 · R 重置 · 手机可滑动操作
       </p>
       <p className="text-center text-xs text-zinc-400 dark:text-zinc-500">
-        红色是我的食物，💩 是敌蛇的食物；橙色敌蛇会追踪大便并吃大便长大，撞到即游戏结束
+        红色苹果是你的食物，💩 是敌蛇的食物；吃错对方食物会死，橙色敌蛇撞到也会游戏结束
       </p>
     </div>
   );
